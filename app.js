@@ -479,6 +479,75 @@
 
   /* ── 2. Les rendez-vous des 30 prochains jours (carrousel) ── */
   let flowRender = () => {};
+  /* ── Mobile : accueil façon appli (organisateurs actifs, grandes cartes « bientôt », cartes moyennes), masqué sur ordinateur par le CSS ── */
+  const MQ_MOB = window.matchMedia('(max-width: 720px)');
+  function buildMobileFeed(events) {
+    const wrap = $('#mfeed'); if (!wrap) return;
+    const t0 = today(), dayN = e => Math.round((new Date(e.Date + 'T12:00:00') - t0) / 864e5);
+    const avatar = (o, cls) => { const f = el('span', cls); const ph = attUrl(o.Photo && o.Photo[0]); if (ph) { const i = img(ph); i.draggable = false; f.appendChild(i); } else { f.appendChild(el('span', 'mf-ini', initials(o.Nom))); f.style.background = tintOf(o.Nom); } return f; };
+    // 1. Structures les plus présentes (événements à venir), pastille dorée si quelque chose se passe cette semaine
+    const row = $('#mf-orgs');
+    const actifs = ORGAS.filter(o => o.Nom).map(o => { const evs = eventsOf(o); return { o, n: evs.length, soon: evs.some(e => e.Date && dayN(e) >= 0 && dayN(e) <= 7) }; }).filter(x => x.n > 0)
+      .sort((x, y) => (y.n - x.n) || ((y.o.Photo && y.o.Photo[0] ? 1 : 0) - (x.o.Photo && x.o.Photo[0] ? 1 : 0)) || x.o.Nom.localeCompare(y.o.Nom, 'fr')).slice(0, 12);
+    if (!actifs.length) { row.hidden = true; row.previousElementSibling.hidden = true; }
+    actifs.forEach(({ o, n, soon }) => {
+      const b = el('button', 'mf-org'); b.type = 'button'; b.setAttribute('role', 'listitem');
+      b.setAttribute('aria-label', `${o.Nom}, ${n} événement${n > 1 ? 's' : ''} à venir, voir le profil`);
+      const f = avatar(o, 'mf-av'); if (soon) f.appendChild(el('i', 'mf-dot'));
+      b.appendChild(f);
+      b.addEventListener('click', () => openProfile(o, b));
+      row.appendChild(b);
+    });
+    // 2. Grandes cartes (6 prochains rendez-vous datés) puis cartes moyennes (les suivants)
+    const dated = events.filter(e => e.Date && !isRec(e) && !isLong(e) && dayN(e) >= 0);
+    const big = dated.slice(0, 6), mid = dated.slice(6, 24);
+    const box = $('#mf-big');
+    if (!big.length) { box.hidden = true; box.previousElementSibling.hidden = true; }
+    big.forEach(e => {
+      const c = el('div', 'mf-card'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+      c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
+      const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
+      c.appendChild(el('span', 'mf-shade'));
+      const o = findOrga(e.Organisation);
+      const who = el('div', 'mf-who');
+      if (o) { who.appendChild(avatar(o, 'mf-wav')); }
+      const wt = el('span', 'mf-wt'); wt.appendChild(el('b', null, o ? o.Nom : (orgName(e.Organisation) || e.Commune || 'laSave')));
+      if (o) { const n = eventsOf(o).length; wt.appendChild(el('small', null, `${n} événement${n > 1 ? 's' : ''}`)); } else if (e.Commune) wt.appendChild(el('small', null, e.Commune));
+      who.appendChild(wt);
+      if (o) { const g = el('button', 'mf-go', 'Voir'); g.type = 'button'; g.setAttribute('aria-label', `Voir le profil de ${o.Nom}`); g.addEventListener('click', ev => { ev.stopPropagation(); openProfile(o, g); }); who.appendChild(g); }
+      c.appendChild(who);
+      const tx = el('div', 'mf-tx');
+      tx.appendChild(tel('strong', 'mf-t', e.Titre || 'Événement'));
+      const d = dayN(e), meta = el('div', 'mf-meta');
+      meta.appendChild(el('span', 'mf-live', d <= 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : fmt(e.Date, { day: 'numeric', month: 'short' })));
+      if (e.Heure) meta.appendChild(el('span', 'mf-mi', hour(e)));
+      if (e.Commune) meta.appendChild(el('span', 'mf-mi mf-com', e.Commune));
+      tx.appendChild(meta); c.appendChild(tx);
+      c.addEventListener('click', () => openEvent(e));
+      c.addEventListener('keydown', ev => { if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } });
+      box.appendChild(c);
+    });
+    const midBox = $('#mf-mid');
+    if (!mid.length) $('#mf-midsec').hidden = true;
+    mid.forEach(e => {
+      const c = el('div', 'mf-mc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+      c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
+      const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
+      c.appendChild(el('span', 'mf-shade'));
+      c.appendChild(el('span', 'mf-dp', fmt(e.Date, { day: 'numeric', month: 'short' })));
+      const tx = el('div', 'mf-mtx'); tx.appendChild(tel('strong', null, e.Titre || 'Événement')); if (e.Commune) tx.appendChild(el('small', null, e.Commune));
+      c.appendChild(tx);
+      c.addEventListener('click', () => openEvent(e));
+      c.addEventListener('keydown', ev => { if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } });
+      midBox.appendChild(c);
+    });
+    // Sur mobile, ce fil remplace le carrousel « rendez-vous » : le lien « Agenda » du menu y mène
+    if (MQ_MOB.matches && (big.length || mid.length)) { const old = $('#rendez-vous'); if (old) old.removeAttribute('id'); $('#mfeed').id = 'rendez-vous'; wrap.classList.add('on'); }
+    // Barre du bas
+    const mn = $('#mn-menu'); if (mn) mn.addEventListener('click', () => $('#burger').click());
+    const hm = $('#mn-home'); if (hm) hm.addEventListener('click', ev => { if (!location.hash || location.hash === '#') { ev.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } });
+  }
+
   function buildFlow(events) {
     const stage = $('#flow-stage');
     const limit = new Date(today()); limit.setDate(limit.getDate() + 30);
@@ -1441,7 +1510,7 @@
     const was = $$('.view').find(v => !v.hidden);
     $$('.view').forEach(v => { v.hidden = v.id !== 'view-' + view; });
     $$('[data-nav]').forEach(a => { if (a.dataset.nav === view && view !== 'home') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-    top.classList.toggle('on-page', view !== 'home');
+    top.classList.toggle('on-page', view !== 'home' || MQ_MOB.matches);
     if (openDlg) closeDialog();
     if (view === 'legal') {
       Object.keys(LEGAL).forEach(k => { $('#tab-' + k).hidden = k !== h; const a = $(`[data-tab="${k}"]`); if (k === h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -1606,6 +1675,7 @@
     if (!Array.isArray(ORGAS)) ORGAS = [];
     UP = ALL.filter(isActive).sort((a, b) => sortKey(a) - sortKey(b));
     buildHero(UP);
+    buildMobileFeed(UP);
     buildFlow(UP);
     if (loadErr) { const st = $('#flow-stage'); st.textContent = ''; st.appendChild(el('p', 'empty', 'Impossible de charger l’agenda pour le moment. Vérifiez votre connexion puis rechargez la page.')); const fc = $('.flow-ctrl'); if (fc) fc.hidden = true; }
     buildRows(UP);
