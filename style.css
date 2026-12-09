@@ -2116,3 +2116,58 @@ fieldset .code-box { margin: 4px 0 22px; padding: 18px 20px; border-style: dashe
 .pin-q { margin: 0; padding: 8px 12px 6px; font-size: 12px; line-height: 1.35; color: var(--texte-2); border-bottom: 1px solid var(--ligne); margin-bottom: 4px; }
 
 .tix.reg { background: rgba(10,10,10,.78); color: #fff; backdrop-filter: blur(4px); }
+
+/* ── Mobile : accueil façon appli (sous 720 px seulement, l'ordinateur ne change pas) ── */
+.mfeed, .mnav { display: none; }
+@media (max-width: 720px) {
+  .hero, .hero-down { display: none !important; }
+  .mfeed { display: block; padding: 96px 0 4px; }
+  body { padding-bottom: 96px; }
+  .mf-lab { font: 500 15px/1.2 var(--sans); color: var(--texte-2); padding: 0 20px; margin: 0 0 12px; letter-spacing: 0; }
+  .mf-lab b { color: var(--texte); font-weight: 600; }
+  .mf-orgs { display: flex; gap: 12px; overflow-x: auto; padding: 4px 20px 8px; margin-bottom: 20px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mf-orgs::-webkit-scrollbar, .mf-big::-webkit-scrollbar, .mf-mid::-webkit-scrollbar { display: none; }
+  .mf-org { flex: 0 0 auto; background: none; border: 0; padding: 0; cursor: pointer; scroll-snap-align: start; }
+  .mf-av { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; overflow: visible; background: var(--gris-1); }
+  .mf-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 18px; }
+  .mf-av > .mf-ini { font: 800 17px/1 var(--display); color: #fff; }
+  .mf-av[style] { overflow: visible; }
+  .mf-dot { position: absolute; right: -2px; bottom: -2px; width: 12px; height: 12px; border-radius: 50%; background: var(--or); border: 2px solid var(--noir); }
+  .mf-big { display: flex; gap: 10px; overflow-x: auto; padding: 0 20px 6px; margin-bottom: 26px; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mf-card { position: relative; flex: 0 0 56vw; max-width: 270px; aspect-ratio: 0.68; border-radius: 28px; overflow: hidden; background: var(--gris-1); scroll-snap-align: start; cursor: pointer; isolation: isolate; }
+  .mf-card > img, .mf-mc > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  .mf-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.4) 58%, rgba(0,0,0,.88) 100%); }
+  .mf-who { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 7px; border-radius: 18px; background: rgba(40,36,30,.5); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
+  .mf-wav { position: relative; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: var(--gris-2); }
+  .mf-wav img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mf-wav .mf-ini { font: 800 10px/1 var(--display); color: #fff; }
+  .mf-wt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+  .mf-wt b { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mf-wt small { font-size: 8.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mf-go { flex: 0 0 auto; border: 0; border-radius: 12px; padding: 7px 11px; background: rgba(255,255,255,.12); color: var(--or); font-size: 11px; font-weight: 700; cursor: pointer; }
+  .mf-tx { position: absolute; left: 14px; right: 14px; bottom: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .mf-t { font: 800 clamp(22px, 6.6vw, 27px)/1 var(--display); text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .mf-meta { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.78); }
+  .mf-live { flex: 0 0 auto; padding: 5px 11px; border-radius: 12px; background: var(--orange); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .mf-mi { white-space: nowrap; }
+  .mf-com { overflow: hidden; text-overflow: ellipsis; }
+  .mf-lrow { display: flex; align-items: baseline; justify-content: space-between; padding-right: 20px; }
+  .mf-lrow .mf-lab { margin-bottom: 12px; }
+  .mf-all { font-size: 12.5px; font-weight: 600; color: var(--or); text-decoration: none; }
+  .mf-mid { display: flex; gap: 10px; overflow-x: auto; padding: 0 20px 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .mf-mc { position: relative; flex: 0 0 44vw; max-width: 200px; aspect-ratio: 0.8; border-radius: 24px; overflow: hidden; background: var(--gris-1); scroll-snap-align: start; cursor: pointer; isolation: isolate; }
+  .mf-dp { position: absolute; top: 10px; right: 10px; padding: 5px 10px; border-radius: 99px; background: var(--or); color: #0a0a0a; font-size: 11.5px; font-weight: 800; }
+  .mf-mtx { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 2px; }
+  .mf-mtx strong { font: 700 14px/1.1 var(--display); text-wrap: balance; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .mf-mtx small { font-size: 11px; color: rgba(255,255,255,.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mf-card:focus-visible, .mf-mc:focus-visible, .mf-org:focus-visible { outline-offset: 2px; }
+  /* le carrousel « rendez-vous » est remplacé par ce fil : on ne garde que la citation */
+  .mfeed.on ~ .flow > :not(.epi) { display: none; }
+  .mfeed.on ~ .flow { padding: 8px 0 0; min-height: 0; height: auto; }
+  /* barre du bas en verre, comme l'inspiration */
+  .mnav { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 24; display: flex; align-items: center; justify-content: space-between; gap: 4px; width: min(92vw, 360px); padding: 8px 12px; border-radius: 28px; background: rgba(40,36,30,.55); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  .mn-b { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: rgba(255,255,255,.82); border-radius: 50%; cursor: pointer; text-decoration: none; }
+  .mn-b[aria-current="page"] { color: var(--or); }
+  .mn-home { color: #fff; background: radial-gradient(circle at 50% 50%, rgba(200,169,110,.5), rgba(200,169,110,0) 72%); box-shadow: 0 0 22px rgba(200,169,110,.45); }
+}
+@media (max-width: 720px) and (prefers-reduced-motion: no-preference) { .mf-card, .mf-mc { transition: transform .2s; } .mf-card:active, .mf-mc:active { transform: scale(.985); } }
