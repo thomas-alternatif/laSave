@@ -2120,8 +2120,8 @@ fieldset .code-box { margin: 4px 0 22px; padding: 18px 20px; border-style: dashe
 /* ── Mobile : accueil façon appli (sous 720 px seulement, l'ordinateur ne change pas) ── */
 .mfeed, .mnav { display: none; }
 @media (max-width: 720px) {
-  .hero, .hero-down { display: none !important; }
-  .mfeed { display: block; padding: 96px 0 4px; }
+  .mfeed.on ~ .hero, .mfeed.on ~ .hero-down { display: none !important; }
+  .mfeed.on { display: block; padding: 96px 0 4px; }
   body { padding-bottom: 96px; }
   .mf-lab { font: 500 15px/1.2 var(--sans); color: var(--texte-2); padding: 0 20px; margin: 0 0 12px; letter-spacing: 0; }
   .mf-lab b { color: var(--texte); font-weight: 600; }
