@@ -1675,7 +1675,7 @@
     if (!Array.isArray(ORGAS)) ORGAS = [];
     UP = ALL.filter(isActive).sort((a, b) => sortKey(a) - sortKey(b));
     buildHero(UP);
-    buildMobileFeed(UP);
+    try { buildMobileFeed(UP); } catch (err) { console.warn('accueil mobile', err); const w = $('#mfeed') || $('#rendez-vous.mfeed'); if (w) { w.hidden = true; w.classList.remove('on'); } } // si le fil mobile plante, le reste du site se charge quand même
     buildFlow(UP);
     if (loadErr) { const st = $('#flow-stage'); st.textContent = ''; st.appendChild(el('p', 'empty', 'Impossible de charger l’agenda pour le moment. Vérifiez votre connexion puis rechargez la page.')); const fc = $('.flow-ctrl'); if (fc) fc.hidden = true; }
     buildRows(UP);
