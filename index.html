@@ -13,7 +13,7 @@
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="stylesheet" href="style.css?v=140" />
+  <link rel="stylesheet" href="style.css?v=142" />
 </head>
 <body class="intro-on">
   <div class="backdrop" aria-hidden="true"><i></i><i></i></div>
@@ -44,9 +44,27 @@
     </nav>
   </div>
 
+  <nav class="mnav" id="mnav" aria-label="Navigation rapide">
+    <button class="mn-b" id="mn-menu" type="button" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="mn-b mn-home" id="mn-home" href="#" aria-label="Accueil"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></a>
+    <a class="mn-b" href="#agenda" data-nav="agenda" aria-label="Tout l’agenda"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
+    <a class="mn-b" href="#structures" data-nav="structures" aria-label="Organisateurs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.3c1.8.8 3 2.6 3 4.7"/></svg></a>
+    <a class="mn-b" href="#partager" data-nav="partager" aria-label="Proposer un événement"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></a>
+  </nav>
+
   <main id="contenu" tabindex="-1">
     <!-- ════════ ACCUEIL ════════ -->
     <div class="view" id="view-home">
+      <section class="mfeed" id="mfeed" aria-label="Accueil">
+        <h2 class="mf-lab"><b>Organisateurs</b> actifs</h2>
+        <div class="mf-orgs" id="mf-orgs" role="list" aria-label="Organisateurs les plus actifs"></div>
+        <h2 class="mf-lab"><b>Ce qui se passe</b> bientôt</h2>
+        <div class="mf-big" id="mf-big"></div>
+        <div class="mf-midsec" id="mf-midsec">
+          <div class="mf-lrow"><h2 class="mf-lab"><b>À venir</b> dans la vallée</h2><a class="mf-all" href="#agenda" data-nav="agenda">Tout voir</a></div>
+          <div class="mf-mid" id="mf-mid"></div>
+        </div>
+      </section>
       <section class="hero" aria-labelledby="hero-title" aria-roledescription="diaporama">
         <div class="hero-bg" id="hero-bg" aria-hidden="true"></div>
         <div class="hero-ref" id="hero-ref" aria-hidden="true"></div>
@@ -572,7 +590,7 @@
   <!-- ════════ AVIS ════════ -->
 
   <script src="edits.js?v=6" defer></script>
-  <script src="app.js?v=102" defer></script>
+  <script src="app.js?v=104" defer></script>
   <script src="fondu.js?v=1" defer></script>
 <!-- Cloudflare Web Analytics (sans cookies) --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "75911b4b41574e2cafe93d48df5d8ae0"}'></script>
 <script src="visite.js?v=2" defer></script>
