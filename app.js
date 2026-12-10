@@ -389,11 +389,27 @@
     ul.hidden = !ul.children.length;
     const box = $('#pro-events'); box.replaceChildren();
     const mine = eventsOf(o);
+    // couverture : la photo du prochain événement, sinon le logo, sinon une teinte
+    const hero = $('#pf-hero'); hero.replaceChildren(); hero.className = 'pf-hero';
+    const hp = mine[0] && photoOf(mine[0]), lg = attUrl(o.Photo && o.Photo[0]);
+    if (hp) { const i = img(hp); i.draggable = false; hero.appendChild(i); }
+    else if (lg) { hero.classList.add('logo'); const i = img(lg); i.draggable = false; hero.appendChild(i); }
+    else hero.style.setProperty('--tint', tintOf(o.Nom));
+    // chiffre clé façon réseau social : combien de rendez-vous à venir
+    const st = $('#pf-stat'); st.hidden = !mine.length; $('#pf-n').textContent = String(mine.length); $('#pf-nl').textContent = mine.length > 1 ? 'événements à venir' : 'événement à venir';
+    // rangée de vignettes arrondies (les affiches des prochains rendez-vous)
+    const strip = $('#pf-strip'); strip.replaceChildren(); strip.hidden = !mine.length;
+    mine.slice(0, 10).forEach(e => {
+      const b = el('button', 'pf-th'); b.type = 'button'; b.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}`);
+      const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; b.appendChild(i); }
+      if (e.Date && !stale(e) && !isLong(e)) b.appendChild(el('span', 'pf-th-d', fmt(e.Date, { day: 'numeric', month: 'short' })));
+      b.addEventListener('click', () => openEvent(e)); strip.appendChild(b);
+    });
     $('#pro-sub').textContent = mine.length ? 'Prochains rendez-vous' : 'Pas de rendez-vous annoncé pour le moment';
     mine.slice(0, 8).forEach(e => {
       const b = el('button', 'pro-ev'); b.type = 'button';
       const p = photoOf(e); const th = el('span', 'pro-ev-img'); if (p) th.appendChild(img(p)); b.appendChild(th);
-      const t = el('span', 'pro-ev-t'); t.appendChild(el('small', null, [whenOf(e), e.Commune].filter(Boolean).join(' · '))); t.appendChild(tel('b', null, e.Titre || 'Événement')); b.appendChild(t);
+      const t = el('span', 'pro-ev-t'); t.appendChild(tel('b', null, e.Titre || 'Événement')); t.appendChild(el('small', null, [whenOf(e), e.Commune].filter(Boolean).join(' · '))); b.appendChild(t);
       b.addEventListener('click', () => openEvent(e));
       box.appendChild(b);
     });
@@ -402,7 +418,7 @@
     pm.slice(0, 5).forEach(e => {
       const b = el('button', 'pro-ev pro-poll'); b.type = 'button';
       const th = el('span', 'pro-ev-img poll-ico'); th.setAttribute('aria-hidden', 'true'); th.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>'; b.appendChild(th);
-      const t = el('span', 'pro-ev-t'); t.appendChild(el('small', null, pollWhen(e) || 'Sondage')); t.appendChild(tel('b', null, e.Titre || 'Sondage')); b.appendChild(t);
+      const t = el('span', 'pro-ev-t'); t.appendChild(tel('b', null, e.Titre || 'Sondage')); t.appendChild(el('small', null, pollWhen(e) || 'Sondage')); b.appendChild(t);
       b.addEventListener('click', () => openPoll(e, b));
       pb.appendChild(b);
     });
@@ -459,6 +475,7 @@
       bindHeart('#hero-heart', e);
     }
     function progress(ts) {
+      if (!hero.offsetParent || document.hidden) { t0 = 0; raf = requestAnimationFrame(progress); return; } // une masquée (mobile) ou onglet caché : on attend
       if (!t0) t0 = ts;
       if (ts - t0 >= HERO_MS) { t0 = 0; show(cur + 1); }
       raf = requestAnimationFrame(progress);
@@ -486,6 +503,7 @@
     const t0 = today(), dayN = e => Math.round((new Date(e.Date + 'T12:00:00') - t0) / 864e5);
     const open = (node, e) => { node.addEventListener('click', () => openEvent(e)); node.addEventListener('keydown', ev => { if (ev.target === node && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } }); };
     const hide = (...n) => n.forEach(x => { if (x) x.hidden = true; });
+    const fondu = i => { i.classList.add('mf-img'); const ok = () => i.classList.add('ld'); if (i.complete && i.naturalWidth) ok(); else { i.addEventListener('load', ok, { once: true }); i.addEventListener('error', ok, { once: true }); } return i; };
     // 1. Structures les plus présentes : logo entier, centré, sur fond clair (jamais rogné)
     const row = $('#mf-orgs');
     const actifs = ORGAS.filter(o => o.Nom).map(o => ({ o, n: eventsOf(o).length })).filter(x => x.n > 0)
@@ -509,7 +527,7 @@
       const c = el('div', 'mf-card'); c.setAttribute('role', 'button'); c.tabIndex = 0;
       c.style.setProperty('--k', catOf(e)[0]);
       c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
-      const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
+      const p = photoOf(e); if (p) { const i = fondu(img(p)); i.draggable = false; c.appendChild(i); }
       c.appendChild(el('span', 'mf-shade'));
       const o = findOrga(e.Organisation), nm = o ? o.Nom : orgName(e.Organisation);
       if (nm) {
@@ -542,7 +560,7 @@
       const c = el('div', 'mf-mc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
       c.style.setProperty('--k', catOf(e)[0]);
       c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
-      const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
+      const p = photoOf(e); if (p) { const i = fondu(img(p)); i.draggable = false; c.appendChild(i); }
       c.appendChild(el('span', 'mf-shade'));
       c.appendChild(el('span', 'mf-dp', fmt(e.Date, { day: 'numeric', month: 'short' })));
       const tx = el('div', 'mf-mtx'); tx.appendChild(tel('strong', null, e.Titre || 'Événement')); if (e.Commune) tx.appendChild(el('small', null, e.Commune));
@@ -782,7 +800,9 @@
         }
       });
     }
+    let vis = true; if ('IntersectionObserver' in window) new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; }, { rootMargin: '120px' }).observe(row);
     function frame(ts) {
+      if (!vis || document.hidden) { last = 0; requestAnimationFrame(frame); return; } // hors écran : aucun calcul, donc rien qui tire sur le défilement de la page
       const dt = last ? Math.min(50, ts - last) : 16; last = ts; const over = hover && row.matches(':hover'); if (!hold && !over && !paused && !drag) clock += dt; // le flottement s'arrête sous la souris
       if (goal != null) { off += (goal - off) * Math.min(1, dt * .012); if (Math.abs(goal - off) < .002) { off = goal; goal = null; } }
       else if (!drag && Math.abs(vel) > 1e-5) { off += vel * dt; vel *= Math.pow(.93, dt / 16); }
