@@ -479,73 +479,78 @@
 
   /* ── 2. Les rendez-vous des 30 prochains jours (carrousel) ── */
   let flowRender = () => {};
-  /* ── Mobile : accueil façon appli (organisateurs actifs, grandes cartes « bientôt », cartes moyennes), masqué sur ordinateur par le CSS ── */
+  /* ── Mobile : accueil façon appli (organisateurs actifs, grandes cartes « à la une », cartes moyennes « 30 prochains jours »), masqué sur ordinateur par le CSS ── */
   const MQ_MOB = window.matchMedia('(max-width: 720px)');
   function buildMobileFeed(events) {
     const wrap = $('#mfeed'); if (!wrap) return;
     const t0 = today(), dayN = e => Math.round((new Date(e.Date + 'T12:00:00') - t0) / 864e5);
-    const avatar = (o, cls) => { const f = el('span', cls); const ph = attUrl(o.Photo && o.Photo[0]); if (ph) { const i = img(ph); i.draggable = false; f.appendChild(i); } else { f.appendChild(el('span', 'mf-ini', initials(o.Nom))); f.style.background = tintOf(o.Nom); } return f; };
-    // 1. Structures les plus présentes (événements à venir), pastille dorée si quelque chose se passe cette semaine
+    const open = (node, e) => { node.addEventListener('click', () => openEvent(e)); node.addEventListener('keydown', ev => { if (ev.target === node && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } }); };
+    const hide = (...n) => n.forEach(x => { if (x) x.hidden = true; });
+    // 1. Structures les plus présentes : logo entier, centré, sur fond clair (jamais rogné)
     const row = $('#mf-orgs');
-    const actifs = ORGAS.filter(o => o.Nom).map(o => { const evs = eventsOf(o); return { o, n: evs.length, soon: evs.some(e => e.Date && dayN(e) >= 0 && dayN(e) <= 7) }; }).filter(x => x.n > 0)
+    const actifs = ORGAS.filter(o => o.Nom).map(o => ({ o, n: eventsOf(o).length })).filter(x => x.n > 0)
       .sort((x, y) => (y.n - x.n) || ((y.o.Photo && y.o.Photo[0] ? 1 : 0) - (x.o.Photo && x.o.Photo[0] ? 1 : 0)) || x.o.Nom.localeCompare(y.o.Nom, 'fr')).slice(0, 12);
-    if (!actifs.length) { row.hidden = true; row.previousElementSibling.hidden = true; }
-    actifs.forEach(({ o, n, soon }) => {
+    if (!actifs.length) hide(row, row.previousElementSibling);
+    actifs.forEach(({ o, n }) => {
       const b = el('button', 'mf-org'); b.type = 'button'; b.setAttribute('role', 'listitem');
       b.setAttribute('aria-label', `${o.Nom}, ${n} événement${n > 1 ? 's' : ''} à venir, voir le profil`);
-      const f = avatar(o, 'mf-av'); if (soon) f.appendChild(el('i', 'mf-dot'));
-      b.appendChild(f);
+      const ph = attUrl(o.Photo && o.Photo[0]);
+      if (ph) { const i = img(ph, ''); i.draggable = false; b.appendChild(i); } else b.appendChild(el('span', 'mf-ini', initials(o.Nom)));
       b.addEventListener('click', () => openProfile(o, b));
       row.appendChild(b);
     });
-    // 2. Grandes cartes (6 prochains rendez-vous datés) puis cartes moyennes (les suivants)
-    const dated = events.filter(e => e.Date && !isRec(e) && !isLong(e) && dayN(e) >= 0);
-    const big = dated.slice(0, 6), mid = dated.slice(6, 24);
+    // 2. À la une : mêmes événements que la une de l'ordinateur
+    let feats = events.filter(e => e['À la une'] && photoOf(e));
+    if (!feats.length) feats = events.filter(e => photoOf(e)).slice(0, 3);
+    feats = feats.slice(0, 8);
     const box = $('#mf-big');
-    if (!big.length) { box.hidden = true; box.previousElementSibling.hidden = true; }
-    big.forEach(e => {
+    if (!feats.length) hide(box, box.previousElementSibling);
+    feats.forEach(e => {
       const c = el('div', 'mf-card'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+      c.style.setProperty('--k', catOf(e)[0]);
       c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
       const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
       c.appendChild(el('span', 'mf-shade'));
-      const o = findOrga(e.Organisation);
-      const who = el('div', 'mf-who');
-      if (o) { who.appendChild(avatar(o, 'mf-wav')); }
-      const wt = el('span', 'mf-wt'); wt.appendChild(el('b', null, o ? o.Nom : (orgName(e.Organisation) || e.Commune || 'laSave')));
-      if (o) { const n = eventsOf(o).length; wt.appendChild(el('small', null, `${n} événement${n > 1 ? 's' : ''}`)); } else if (e.Commune) wt.appendChild(el('small', null, e.Commune));
-      who.appendChild(wt);
-      if (o) { const g = el('button', 'mf-go', 'Voir'); g.type = 'button'; g.setAttribute('aria-label', `Voir le profil de ${o.Nom}`); g.addEventListener('click', ev => { ev.stopPropagation(); openProfile(o, g); }); who.appendChild(g); }
-      c.appendChild(who);
+      const o = findOrga(e.Organisation), nm = o ? o.Nom : orgName(e.Organisation);
+      if (nm) {
+        const who = el('div', 'mf-who');
+        const av = el('span', 'mf-wav'); const ph = o && attUrl(o.Photo && o.Photo[0]);
+        if (ph) { const i = img(ph, ''); i.draggable = false; av.appendChild(i); } else av.appendChild(el('span', 'mf-ini', initials(nm)));
+        who.appendChild(av);
+        const wt = el('span', 'mf-wt'); wt.appendChild(el('b', null, nm));
+        if (e.Commune) wt.appendChild(el('small', null, e.Commune));
+        who.appendChild(wt);
+        if (o) { const g = el('button', 'mf-go', 'Voir'); g.type = 'button'; g.setAttribute('aria-label', `Voir le profil de ${o.Nom}`); g.addEventListener('click', ev => { ev.stopPropagation(); openProfile(o, g); }); who.appendChild(g); }
+        c.appendChild(who);
+      }
       const tx = el('div', 'mf-tx');
       tx.appendChild(tel('strong', 'mf-t', e.Titre || 'Événement'));
-      const d = dayN(e), meta = el('div', 'mf-meta');
-      meta.appendChild(el('span', 'mf-live', d <= 0 ? 'Aujourd’hui' : d === 1 ? 'Demain' : fmt(e.Date, { day: 'numeric', month: 'short' })));
-      if (e.Heure) meta.appendChild(el('span', 'mf-mi', hour(e)));
-      if (e.Commune) meta.appendChild(el('span', 'mf-mi mf-com', e.Commune));
+      const meta = el('div', 'mf-meta');
+      const when = e.Date && !stale(e) && !isLong(e) ? (dayN(e) <= 0 ? 'Aujourd’hui' : dayN(e) === 1 ? 'Demain' : fmt(e.Date, { day: 'numeric', month: 'short' })) : whenOf(e);
+      const pill = el('span', 'mf-pill', when || 'À l’année'); pill.style.setProperty('--k', catOf(e)[0]); meta.appendChild(pill);
+      if (e.Date && e.Heure && !stale(e) && !isLong(e)) meta.appendChild(el('span', 'mf-mi', hour(e)));
       tx.appendChild(meta); c.appendChild(tx);
-      c.addEventListener('click', () => openEvent(e));
-      c.addEventListener('keydown', ev => { if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } });
-      box.appendChild(c);
+      open(c, e); box.appendChild(c);
     });
+    // 3. Cartes moyennes : les événements datés des 30 prochains jours (sans ceux déjà à la une)
+    const limit = new Date(t0); limit.setDate(limit.getDate() + 30);
+    const seen = new Set(feats.map(e => e.id));
+    const mid = events.filter(e => e.Date && !isRec(e) && !isLong(e) && !seen.has(e.id) && dayN(e) >= 0 && new Date(e.Date + 'T12:00:00') <= limit).slice(0, 24);
     const midBox = $('#mf-mid');
-    if (!mid.length) $('#mf-midsec').hidden = true;
+    if (!mid.length) hide($('#mf-midsec'));
     mid.forEach(e => {
       const c = el('div', 'mf-mc'); c.setAttribute('role', 'button'); c.tabIndex = 0;
+      c.style.setProperty('--k', catOf(e)[0]);
       c.setAttribute('aria-label', `${e.Titre || 'Événement'}, ${whenOf(e)}, ${e.Commune || ''}`);
       const p = photoOf(e); if (p) { const i = img(p); i.draggable = false; c.appendChild(i); }
       c.appendChild(el('span', 'mf-shade'));
       c.appendChild(el('span', 'mf-dp', fmt(e.Date, { day: 'numeric', month: 'short' })));
       const tx = el('div', 'mf-mtx'); tx.appendChild(tel('strong', null, e.Titre || 'Événement')); if (e.Commune) tx.appendChild(el('small', null, e.Commune));
       c.appendChild(tx);
-      c.addEventListener('click', () => openEvent(e));
-      c.addEventListener('keydown', ev => { if (ev.target === c && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEvent(e); } });
-      midBox.appendChild(c);
+      open(c, e); midBox.appendChild(c);
     });
-    // Sur mobile, ce fil remplace le carrousel « rendez-vous » : le lien « Agenda » du menu y mène
-    if (MQ_MOB.matches && (big.length || mid.length)) { const old = $('#rendez-vous'); if (old) old.removeAttribute('id'); $('#mfeed').id = 'rendez-vous'; wrap.classList.add('on'); }
-    // Barre du bas
-    const mn = $('#mn-menu'); if (mn) mn.addEventListener('click', () => $('#burger').click());
-    const hm = $('#mn-home'); if (hm) hm.addEventListener('click', ev => { if (!location.hash || location.hash === '#') { ev.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); } });
+    // Sur mobile, ce fil remplace la une et le carrousel « rendez-vous » : le lien « Agenda » du menu y mène
+    if (MQ_MOB.matches && (feats.length || mid.length)) { const old = $('#rendez-vous'); if (old) old.removeAttribute('id'); wrap.id = 'rendez-vous'; wrap.classList.add('on'); }
   }
 
   function buildFlow(events) {
